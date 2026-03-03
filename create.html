@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Report — OpenResearch</title>
+  <link rel="stylesheet" href="assets/shared.css">
+  <style>
+    /* ── Config ── Replace with your deployed Edge Function URL ── */
+    /* Set in the script below: GENERATE_ENDPOINT */
+
+    /* ── Nav ── */
+    .site-nav {
+      position: sticky; top: 0; z-index: 200;
+      height: var(--nav-h);
+      background: rgba(15,17,23,.95); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center;
+    }
+    .nav-inner {
+      max-width: 100%; margin: 0 auto; padding: 0 24px;
+      width: 100%; display: flex; align-items: center; gap: 16px;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 8px;
+      font-size: .95rem; font-weight: 800; color: var(--text); text-decoration: none;
+    }
+    .logo-mark {
+      width: 28px; height: 28px; border-radius: 7px; background: var(--gradient1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .62rem; font-weight: 900; color: #fff; letter-spacing: -.5px;
+    }
+    .step-indicator {
+      display: flex; align-items: center; gap: 6px;
+      margin-left: auto; font-size: .8rem; color: var(--text2);
+    }
+    .step-dot {
+      width: 26px; height: 26px; border-radius: 50%;
+      border: 2px solid var(--border); background: transparent;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .7rem; font-weight: 700; color: var(--text3); transition: all .3s;
+    }
+    .step-dot.active  { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .step-dot.done    { border-color: var(--green);  background: var(--green);  color: #fff; }
+    .step-line { width: 24px; height: 2px; background: var(--border); border-radius: 1px; transition: background .3s; }
+    .step-line.done { background: var(--green); }
+
+    /* ── Page layout ── */
+    .page { max-width: 760px; margin: 0 auto; padding: 40px 24px 80px; }
+
+    /* ── Step panels ── */
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+
+    /* ── Step heading ── */
+    .step-heading { margin-bottom: 28px; }
+    .step-heading h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 6px; }
+    .step-heading p  { color: var(--text2); font-size: .9rem; }
+
+    /* ── Form elements ── */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { margin-bottom: 20px; }
+    .form-label {
+      display: block; font-size: .8rem; font-weight: 600; color: var(--text2);
+      margin-bottom: 7px; text-transform: uppercase; letter-spacing: .04em;
+    }
+    .form-hint { font-size: .72rem; color: var(--text3); margin-top: 4px; }
+    .form-input, .form-select, .form-textarea {
+      width: 100%; padding: 10px 14px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); color: var(--text); font-family: var(--font);
+      font-size: .875rem; outline: none; transition: border-color .2s;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+    .form-input::placeholder, .form-textarea::placeholder { color: var(--text3); }
+    .form-textarea { resize: vertical; line-height: 1.65; min-height: 120px; }
+    .form-textarea.tall { min-height: 160px; }
+    .form-select { cursor: pointer; }
+
+    /* ── Step nav buttons ── */
+    .step-actions {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border);
+    }
+    .btn-back {
+      padding: 9px 20px; border-radius: var(--radius-sm); font-size: .875rem; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text2);
+      cursor: pointer; font-family: var(--font); transition: all .2s;
+    }
+    .btn-back:hover { background: var(--surface2); color: var(--text); }
+    .btn-next, .btn-generate, .btn-publish {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 22px; border-radius: var(--radius-sm); font-size: .9rem; font-weight: 700;
+      background: var(--gradient1); color: #fff; border: none; cursor: pointer;
+      font-family: var(--font); transition: opacity .2s, transform .2s;
+    }
+    .btn-next:hover, .btn-generate:hover, .btn-publish:hover { opacity: .85; transform: translateY(-1px); }
+    .btn-next:disabled, .btn-generate:disabled, .btn-publish:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+    /* ── Block stubs list ── */
+    .blocks-label {
+      font-size: .8rem; color: var(--text2); font-weight: 600;
+      text-transform: uppercase; letter-spacing: .04em; margin-bottom: 14px;
+    }
+    .stub-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+
+    .stub-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px;
+      transition: border-color .2s;
+    }
+    .stub-item:hover { border-color: var(--border2); }
+    .stub-header {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+    }
+    .stub-icon {
+      width: 32px; height: 32px; border-radius: 8px; background: var(--surface2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .9rem; flex-shrink: 0;
+    }
+    .stub-type { font-size: .85rem; font-weight: 700; color: var(--text); flex: 1; }
+    .stub-controls { display: flex; gap: 4px; }
+    .stub-btn {
+      width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface2); color: var(--text2);
+      cursor: pointer; font-size: .75rem; display: flex; align-items: center; justify-content: center;
+      transition: all .15s; font-family: var(--font);
+    }
+    .stub-btn:hover { background: var(--surface3); color: var(--text); }
+    .stub-btn.delete:hover { border-color: var(--red); color: var(--red); }
+    .stub-desc {
+      width: 100%; padding: 8px 12px; border-radius: var(--radius-sm);
+      background: var(--surface2); border: 1px solid transparent;
+      color: var(--text); font-family: var(--font); font-size: .83rem;
+      resize: vertical; min-height: 68px; outline: none; line-height: 1.6;
+      transition: border-color .2s;
+    }
+    .stub-desc:focus { border-color: var(--accent); }
+    .stub-desc::placeholder { color: var(--text3); font-style: italic; }
+
+    /* ── Block picker ── */
+    .block-picker-wrap { margin-bottom: 0; }
+    .block-picker-toggle {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 18px; border-radius: var(--radius-sm);
+      background: var(--surface); border: 1px dashed var(--border);
+      color: var(--text2); cursor: pointer; font-size: .85rem;
+      font-weight: 600; font-family: var(--font); transition: all .2s;
+    }
+    .block-picker-toggle:hover { border-color: var(--accent); color: var(--accent2); }
+    .block-picker {
+      display: none; margin-top: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px;
+    }
+    .block-picker.open { display: block; }
+    .picker-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 8px;
+    }
+    .picker-item {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      padding: 10px 8px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface2);
+      cursor: pointer; text-align: center; transition: all .15s;
+    }
+    .picker-item:hover { border-color: var(--accent); background: var(--surface3); }
+    .picker-item-icon { font-size: 1.2rem; }
+    .picker-item-name { font-size: .72rem; font-weight: 600; color: var(--text2); }
+    .picker-item-desc { font-size: .65rem; color: var(--text3); line-height: 1.3; }
+
+    /* ── Step 3: Generate / Preview ── */
+    .generate-state { text-align: center; padding: 60px 0; }
+    .generate-icon  { font-size: 3rem; margin-bottom: 16px; }
+    .generate-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 8px; }
+    .generate-sub   { color: var(--text2); font-size: .9rem; margin-bottom: 32px; }
+
+    /* Progress bar */
+    .gen-progress-wrap { max-width: 360px; margin: 0 auto 24px; }
+    .gen-progress-bar  { height: 6px; border-radius: 999px; background: var(--surface2); overflow: hidden; }
+    .gen-progress-fill { height: 100%; border-radius: 999px; background: var(--gradient1); width: 0; transition: width .4s ease; }
+    .gen-progress-label { font-size: .75rem; color: var(--text3); margin-top: 8px; }
+
+    /* Error state */
+    .gen-error {
+      background: rgba(214,48,49,.1); border: 1px solid rgba(214,48,49,.3);
+      border-radius: var(--radius); padding: 16px 20px; color: #ff7675;
+      font-size: .85rem; text-align: left; display: none; margin-top: 20px;
+    }
+    .gen-error.visible { display: block; }
+
+    /* Preview wrap */
+    .preview-wrap { display: none; }
+    .preview-wrap.visible { display: block; }
+    .preview-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .preview-header h3 { font-size: 1rem; font-weight: 700; }
+    .preview-container {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden; margin-bottom: 24px;
+      min-height: 200px;
+    }
+
+    /* ── Config warning ── */
+    .config-warn {
+      background: rgba(253,203,110,.08); border: 1px solid rgba(253,203,110,.25);
+      border-radius: var(--radius); padding: 14px 18px;
+      font-size: .82rem; color: var(--text2); margin-bottom: 24px;
+    }
+    .config-warn strong { color: var(--yellow); }
+    .config-warn code {
+      background: var(--surface2); padding: 1px 5px;
+      border-radius: 4px; font-family: var(--font-mono); color: var(--accent2);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+      .picker-grid { grid-template-columns: repeat(3, 1fr); }
+      .step-dot span { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Nav ── -->
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a class="logo" href="index.html">
+      <div class="logo-mark">OR</div>
+      OpenResearch
+    </a>
+    <!-- Step indicator -->
+    <div class="step-indicator" id="step-indicator">
+      <div class="step-dot active" id="dot-1">1</div>
+      <div class="step-line" id="line-12"></div>
+      <div class="step-dot" id="dot-2">2</div>
+      <div class="step-line" id="line-23"></div>
+      <div class="step-dot" id="dot-3">3</div>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- ══════════════════════════════════════════
+       STEP 1: REPORT BRIEF
+  ══════════════════════════════════════════ -->
+  <div class="step-panel active" id="step-1">
+    <div class="step-heading">
+      <h2>Step 1 — Report Brief</h2>
+      <p>Tell AI what your report is about. The more context you give, the better the output.</p>
+    </div>
+
+    <!-- Config warning -->
+    <div class="config-warn" id="config-warn" style="display:none;">
+      <strong>⚠️ Edge Function not configured.</strong>
+      Set <code>GENERATE_ENDPOINT</code> in this file to your deployed Supabase Edge Function URL.
+      See <code>supabase/functions/generate-report/index.ts</code> for deploy instructions.
+      You can still build the outline, but AI generation won't work.
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="title">Report Title *</label>
+        <input class="form-input" id="title" type="text" placeholder="e.g. Vietnam Language Learning JTBD 2024" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="category">Category *</label>
+        <select class="form-select" id="category">
+          <option value="jtbd">JTBD Analysis</option>
+          <option value="competitor">Competitor Research</option>
+          <option value="market">Market Research</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="author">Your Name</label>
+        <input class="form-input" id="author" type="text" placeholder="Anonymous" autocomplete="name">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="tags">Tags (comma separated)</label>
+        <input class="form-input" id="tags" type="text" placeholder="vietnam, language, market">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="description">What is this report about? *</label>
+      <textarea class="form-textarea tall" id="description" placeholder="Describe the purpose, goals, and key questions this report should answer. Who is the target audience? What decisions will this report inform?
+
+Example: This report analyzes the 7 Jobs To Be Done of language learners in Vietnam in 2024. Target audience: product managers at language apps. Goal: identify the biggest unmet needs to prioritize features for Q1 2025."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="data-context">Data & Context for AI <span style="font-weight:400;color:var(--text3);">(optional but recommended)</span></label>
+      <textarea class="form-textarea" id="data-context" placeholder="Paste any data, statistics, research findings, or context that AI should incorporate. The more specific, the better.
+
+Example: Market size: ~$500M in Vietnam. Key languages: English (65%), Japanese (20%), Korean (15%), French (5%). Key competitors: Duolingo (dominant), ELSA Speak (pronunciation), Babbel (grammar). Main user segments: students (45%), professionals (35%), travelers (20%)."></textarea>
+      <div class="form-hint">AI uses this as factual grounding — helps avoid hallucinated numbers.</div>
+    </div>
+
+    <div class="step-actions">
+      <a class="btn-back" href="index.html" style="text-decoration:none;">← Cancel</a>
+      <button class="btn-next" id="btn-to-step2" onclick="goToStep2()">
+        Next: Build Outline
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       STEP 2: BLOCK OUTLINE
+  ══════════════════════════════════════════ -->
+  <div class="step-panel" id="step-2">
+    <div class="step-heading">
+      <h2>Step 2 — Block Outline</h2>
+      <p>Add the sections you want in your report. For each block, describe what AI should write.</p>
+    </div>
+
+    <!-- Block stub list -->
+    <div class="blocks-label">Report Blocks</div>
+    <div class="stub-list" id="stub-list">
+      <!-- Stubs injected here by JS -->
+    </div>
+
+    <!-- Block picker -->
+    <div class="block-picker-wrap">
+      <button class="block-picker-toggle" onclick="togglePicker()">
+        <span>+</span> Add Block
+      </button>
+      <div class="block-picker" id="block-picker">
+        <div class="picker-grid" id="picker-grid">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+    </div>
+
+    <div class="step-actions">
+      <button class="btn-back" onclick="goToStep(1)">← Back</button>
+      <button class="btn-generate" id="btn-generate" onclick="startGenerate()">
+        ✨ Generate with AI
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       STEP 3: GENERATING / PREVIEW / PUBLISH
+  ══════════════════════════════════════════ -->
+  <div class="step-panel" id="step-3">
+
+    <!-- Generating state -->
+    <div class="generate-state" id="gen-loading">
+      <div class="generate-icon">✨</div>
+      <div class="generate-title">AI is writing your report…</div>
+      <div class="generate-sub" id="gen-sub">Sending outline to Claude…</div>
+      <div class="gen-progress-wrap">
+        <div class="gen-progress-bar">
+          <div class="gen-progress-fill" id="gen-progress"></div>
+        </div>
+        <div class="gen-progress-label" id="gen-progress-label">Preparing…</div>
+      </div>
+      <div class="gen-error" id="gen-error"></div>
+    </div>
+
+    <!-- Preview + publish -->
+    <div class="preview-wrap" id="preview-wrap">
+      <div class="preview-header">
+        <h3>Preview — <span id="preview-title"></span></h3>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-back" onclick="goToStep(2)">← Edit Outline</button>
+          <button class="btn-publish" id="btn-publish" onclick="publishReport()">
+            Publish Report →
+          </button>
+        </div>
+      </div>
+      <div class="preview-container" id="preview-container"></div>
+    </div>
+
+    <!-- Published success -->
+    <div id="publish-success" style="display:none;text-align:center;padding:60px 0;">
+      <div style="font-size:3rem;margin-bottom:16px;">🎉</div>
+      <div style="font-size:1.3rem;font-weight:800;margin-bottom:8px;">Report Published!</div>
+      <p style="color:var(--text2);margin-bottom:28px;">Your report is now live on OpenResearch.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a id="link-view"   href="#" class="btn-publish" style="text-decoration:none;">View Report →</a>
+        <a href="create.html" class="btn-back" style="text-decoration:none;">Create Another</a>
+        <a href="index.html"  class="btn-back" style="text-decoration:none;">Browse Portal</a>
+      </div>
+    </div>
+
+  </div>
+</div><!-- /page -->
+
+<!-- ── Scripts ── -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/supabase-client.js"></script>
+<script src="assets/charts.js"></script>
+<script src="assets/renderer.js"></script>
+<script>
+
+// ════════════════════════════════════════════════════════════════
+// CONFIG — Replace with your deployed Edge Function URL
+// ════════════════════════════════════════════════════════════════
+const GENERATE_ENDPOINT = 'https://asyzdgzrskogmzcbjltk.supabase.co/functions/v1/generate-report';
+// ════════════════════════════════════════════════════════════════
+
+// ── Block type definitions ────────────────────────────────────
+const BLOCK_TYPES = [
+  { type: 'hero',           icon: '🎯', name: 'Hero',           desc: 'Big intro with stats',       placeholder: 'Write a hero section for this report. Include a compelling title, subtitle, and 3 key statistics that summarize the most important findings.' },
+  { type: 'section-header', icon: '📌', name: 'Section',        desc: 'Numbered section title',     placeholder: 'Add a section header. Specify the section number, title, and a one-line description of what this section covers.' },
+  { type: 'text',           icon: '📝', name: 'Text',           desc: 'Paragraph of text',          placeholder: 'Write a detailed paragraph or explanation. Specify the topic and key points to cover.' },
+  { type: 'callout',        icon: '💬', name: 'Callout',        desc: 'Highlighted insight box',    placeholder: 'Create a callout box highlighting a key insight, warning, or finding. Specify the type (info/success/warning/danger) and content.' },
+  { type: 'stat-grid',      icon: '📊', name: 'Key Stats',      desc: 'Row of key numbers',         placeholder: 'Show a grid of important statistics or metrics. Specify 4-6 key numbers with labels (e.g. "Market size: $2.3B").' },
+  { type: 'cards',          icon: '🗃️', name: 'Cards',          desc: 'Grid of item cards',         placeholder: 'Create cards for each item in a list. Specify what each card should contain (title, description, priority/badge). Describe the items to list.' },
+  { type: 'chart-bar',      icon: '📈', name: 'Bar Chart',      desc: 'Bar or horizontal chart',    placeholder: 'Generate a bar chart. Specify: what data to show, what the categories/labels are, and approximate values if known.' },
+  { type: 'chart-line',     icon: '📉', name: 'Line Chart',     desc: 'Trend over time',            placeholder: 'Generate a line chart showing trends over time. Specify: the time period, what metric(s) to track, and approximate trend direction.' },
+  { type: 'chart-doughnut', icon: '🍩', name: 'Doughnut Chart', desc: 'Distribution / share',      placeholder: 'Generate a doughnut chart showing distribution or market share. Specify what segments to include and their approximate percentages.' },
+  { type: 'table',          icon: '📋', name: 'Table',          desc: 'Comparison table',           placeholder: 'Create a comparison or data table. Specify the columns, what rows to include, and what data to put in each cell.' },
+  { type: 'progress',       icon: '🔢', name: 'Progress Bars',  desc: 'Percentage bars',            placeholder: 'Show progress bars for a ranked list. Specify what items to rank and what metric they represent (e.g. adoption rate, importance score).' },
+  { type: 'sources',        icon: '🔗', name: 'Sources',        desc: 'References & citations',     placeholder: 'Add a sources section with relevant references. Cite real reports, research papers, or publications relevant to this topic.' },
+  { type: 'divider',        icon: '—',  name: 'Divider',        desc: 'Visual separator',           placeholder: 'Visual divider between sections.' },
+];
+
+// ── State ─────────────────────────────────────────────────────
+let state = {
+  step:            1,
+  brief:           {},
+  blockStubs:      [], // { id, type, aiDescription }
+  generatedBlocks: [],
+  publishedSlug:   null,
+};
+
+let stubCounter = 0;
+
+// ── Init ──────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  buildPickerGrid();
+
+  // Check Edge Function config
+  if (GENERATE_ENDPOINT.includes('YOUR_PROJECT_REF')) {
+    document.getElementById('config-warn').style.display = 'block';
+  }
+
+  // Pre-fill author from session storage (set by auth.html)
+  const savedAuthor = sessionStorage.getItem('or_author');
+  if (savedAuthor) document.getElementById('author').value = savedAuthor;
+
+  // Add a default hero stub to get users started
+  addStub('hero');
+});
+
+// ── Step navigation ───────────────────────────────────────────
+function goToStep(n) {
+  document.getElementById('step-' + state.step).classList.remove('active');
+  state.step = n;
+  document.getElementById('step-' + n).classList.add('active');
+  updateStepIndicator();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateStepIndicator() {
+  [1, 2, 3].forEach(i => {
+    const dot  = document.getElementById('dot-' + i);
+    const done = i < state.step;
+    const act  = i === state.step;
+    dot.className = 'step-dot' + (done ? ' done' : act ? ' active' : '');
+    dot.textContent = done ? '✓' : String(i);
+  });
+  [['line-12', 1], ['line-23', 2]].forEach(([id, step]) => {
+    document.getElementById(id).className = 'step-line' + (state.step > step ? ' done' : '');
+  });
+}
+
+function goToStep2() {
+  const title = document.getElementById('title').value.trim();
+  const desc  = document.getElementById('description').value.trim();
+  if (!title) { document.getElementById('title').focus(); alert('Please enter a report title.'); return; }
+  if (!desc)  { document.getElementById('description').focus(); alert('Please describe your report.'); return; }
+  goToStep(2);
+}
+
+// ── Block picker ──────────────────────────────────────────────
+function buildPickerGrid() {
+  const grid = document.getElementById('picker-grid');
+  grid.innerHTML = BLOCK_TYPES.map(bt => `
+    <div class="picker-item" onclick="addStub('${bt.type}'); togglePicker();">
+      <div class="picker-item-icon">${bt.icon}</div>
+      <div class="picker-item-name">${bt.name}</div>
+      <div class="picker-item-desc">${bt.desc}</div>
+    </div>`).join('');
+}
+
+function togglePicker() {
+  document.getElementById('block-picker').classList.toggle('open');
+}
+
+// ── Block stubs ───────────────────────────────────────────────
+function addStub(type) {
+  const bt = BLOCK_TYPES.find(b => b.type === type);
+  if (!bt) return;
+  const id = 'stub-' + (++stubCounter);
+  state.blockStubs.push({ id, type, aiDescription: '' });
+  renderStubList();
+}
+
+function renderStubList() {
+  const list = document.getElementById('stub-list');
+  list.innerHTML = state.blockStubs.map((stub, i) => {
+    const bt = BLOCK_TYPES.find(b => b.type === stub.type);
+    return `
+    <div class="stub-item" id="${stub.id}">
+      <div class="stub-header">
+        <div class="stub-icon">${bt?.icon || '?'}</div>
+        <div class="stub-type">${bt?.name || stub.type}</div>
+        <div class="stub-controls">
+          ${i > 0 ? `<button class="stub-btn" onclick="moveStub('${stub.id}', -1)" title="Move up">↑</button>` : '<span style="width:26px"></span>'}
+          ${i < state.blockStubs.length - 1 ? `<button class="stub-btn" onclick="moveStub('${stub.id}', 1)" title="Move down">↓</button>` : '<span style="width:26px"></span>'}
+          <button class="stub-btn delete" onclick="removeStub('${stub.id}')" title="Remove">×</button>
+        </div>
+      </div>
+      ${stub.type !== 'divider' ? `
+      <textarea
+        class="stub-desc"
+        id="desc-${stub.id}"
+        placeholder="${bt?.placeholder || 'Describe what AI should write here…'}"
+        oninput="updateStubDesc('${stub.id}', this.value)"
+      >${escapeHtml(stub.aiDescription)}</textarea>` : `
+      <div style="font-size:.75rem;color:var(--text3);padding:4px 0;">Visual divider — no content needed.</div>`}
+    </div>`;
+  }).join('');
+
+  // Update generate button state
+  document.getElementById('btn-generate').disabled = state.blockStubs.length === 0;
+}
+
+function updateStubDesc(id, value) {
+  const stub = state.blockStubs.find(s => s.id === id);
+  if (stub) stub.aiDescription = value;
+}
+
+function moveStub(id, dir) {
+  // Save current textarea values before re-rendering
+  saveAllDescriptions();
+  const idx = state.blockStubs.findIndex(s => s.id === id);
+  if (idx < 0) return;
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= state.blockStubs.length) return;
+  [state.blockStubs[idx], state.blockStubs[newIdx]] = [state.blockStubs[newIdx], state.blockStubs[idx]];
+  renderStubList();
+}
+
+function removeStub(id) {
+  saveAllDescriptions();
+  state.blockStubs = state.blockStubs.filter(s => s.id !== id);
+  renderStubList();
+}
+
+function saveAllDescriptions() {
+  state.blockStubs.forEach(stub => {
+    const el = document.getElementById('desc-' + stub.id);
+    if (el) stub.aiDescription = el.value;
+  });
+}
+
+// ── Generate ──────────────────────────────────────────────────
+async function startGenerate() {
+  saveAllDescriptions();
+
+  if (state.blockStubs.length === 0) {
+    alert('Add at least one block to the outline first.');
+    return;
+  }
+
+  // Collect brief
+  state.brief = {
+    title:       document.getElementById('title').value.trim(),
+    category:    document.getElementById('category').value,
+    author:      document.getElementById('author').value.trim() || 'Anonymous',
+    description: document.getElementById('description').value.trim(),
+    dataContext: document.getElementById('data-context').value.trim(),
+  };
+
+  goToStep(3);
+  showGenerating();
+
+  if (GENERATE_ENDPOINT.includes('YOUR_PROJECT_REF')) {
+    showGenError('Edge Function not configured. Set GENERATE_ENDPOINT in create.html.');
+    return;
+  }
+
+  try {
+    // Animate progress
+    animateProgress(0, 30, 2000);
+
+    const response = await fetch(GENERATE_ENDPOINT, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({
+        brief:      state.brief,
+        blockStubs: state.blockStubs.map(s => ({ type: s.type, aiDescription: s.aiDescription })),
+      }),
+    });
+
+    animateProgress(30, 85, 1500);
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({ error: response.statusText }));
+      throw new Error(err.error || `HTTP ${response.status}`);
+    }
+
+    const { blocks, error } = await response.json();
+    if (error) throw new Error(error);
+
+    animateProgress(85, 100, 500);
+
+    await sleep(600);
+
+    // Add IDs to blocks
+    state.generatedBlocks = blocks.map((b, i) => ({ ...b, id: 'gen-' + i }));
+
+    showPreview();
+
+  } catch (err) {
+    showGenError(err.message || 'Unknown error from AI.');
+  }
+}
+
+function showGenerating() {
+  document.getElementById('gen-loading').style.display = 'block';
+  document.getElementById('preview-wrap').classList.remove('visible');
+  document.getElementById('publish-success').style.display = 'none';
+  document.getElementById('gen-error').classList.remove('visible');
+  setProgress(0, 'Sending outline to Claude…');
+}
+
+function showPreview() {
+  document.getElementById('gen-loading').style.display = 'none';
+  document.getElementById('preview-wrap').classList.add('visible');
+
+  // Render preview
+  document.getElementById('preview-title').textContent = state.brief.title;
+  const container = document.getElementById('preview-container');
+  OR.renderReport({ blocks: state.generatedBlocks }, container);
+}
+
+function showGenError(msg) {
+  setProgress(0, '');
+  const el = document.getElementById('gen-error');
+  el.textContent = '⚡ ' + msg;
+  el.classList.add('visible');
+}
+
+// ── Publish ───────────────────────────────────────────────────
+async function publishReport() {
+  const btn = document.getElementById('btn-publish');
+  btn.disabled = true;
+  btn.textContent = 'Publishing…';
+
+  try {
+    if (!OR_DB.isConfigured()) {
+      throw new Error('Supabase is not configured. Set up assets/supabase-client.js first.');
+    }
+
+    const tags = document.getElementById('tags').value
+      .split(',').map(t => t.trim()).filter(Boolean);
+
+    const { data, error, slug } = await OR_DB.createReport({
+      title:       state.brief.title,
+      description: state.brief.description.slice(0, 200),
+      author_name: state.brief.author,
+      category:    state.brief.category,
+      tags,
+      blocks:      state.generatedBlocks,
+    });
+
+    if (error) throw new Error(error.message);
+
+    state.publishedSlug = slug || data?.slug;
+
+    // Show success
+    document.getElementById('preview-wrap').classList.remove('visible');
+    document.getElementById('publish-success').style.display = 'block';
+    document.getElementById('link-view').href = `view.html?id=${encodeURIComponent(state.publishedSlug)}`;
+
+  } catch (err) {
+    showGenError('Publish failed: ' + (err.message || 'Unknown error'));
+    btn.disabled = false;
+    btn.textContent = 'Publish Report →';
+  }
+}
+
+// ── Progress helpers ──────────────────────────────────────────
+let _progressTimer = null;
+
+function setProgress(pct, label) {
+  document.getElementById('gen-progress').style.width = pct + '%';
+  if (label) document.getElementById('gen-progress-label').textContent = label;
+}
+
+function animateProgress(from, to, duration) {
+  if (_progressTimer) clearInterval(_progressTimer);
+  const steps   = 30;
+  const step    = (to - from) / steps;
+  const delay   = duration / steps;
+  let current   = from;
+  const labels  = ['Sending to Claude…', 'Claude is reading the brief…', 'Generating block content…', 'Finishing up…'];
+  let labelIdx  = 0;
+  _progressTimer = setInterval(() => {
+    current += step;
+    if (current >= to) { current = to; clearInterval(_progressTimer); }
+    setProgress(current, labels[Math.min(labelIdx++, labels.length - 1)]);
+  }, delay);
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ── Utils ─────────────────────────────────────────────────────
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Close picker when clicking outside
+document.addEventListener('click', e => {
+  if (!e.target.closest('.block-picker-wrap')) {
+    document.getElementById('block-picker').classList.remove('open');
+  }
+});
+
+</script>
+</body>
+</html>

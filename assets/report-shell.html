@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  ╔══════════════════════════════════════════════════════════════════╗
+  ║  OpenResearch — Report Shell Template                           ║
+  ║  Use this when creating a report manually (without the builder).║
+  ║  Name your file: [topic]-[region]-[type].html                   ║
+  ║                                                                  ║
+  ║  SECTION-BY-SECTION WORKFLOW (avoids token limits):             ║
+  ║  Turn 1: Write <head> + hero section                            ║
+  ║  Turn 2: Write section 1 + section 2                            ║
+  ║  Turn 3: Write section 3 + charts                               ║
+  ║  Turn N: Write footer + sources                                 ║
+  ║                                                                  ║
+  ║  Each turn only writes HTML content — no CSS needed because     ║
+  ║  styles are loaded from shared.css (~70% fewer tokens)          ║
+  ╚══════════════════════════════════════════════════════════════════╝
+-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- ① Thay đổi title -->
+  <title>Report Title — OpenResearch</title>
+
+  <!-- ② Shared design system (bắt buộc) -->
+  <link rel="stylesheet" href="../assets/shared.css">
+
+  <!-- ③ Chart.js — bỏ comment nếu report có charts -->
+  <!-- <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script> -->
+  <!-- <script src="../assets/charts.js" defer></script> -->
+
+  <!-- ④ Custom CSS cho report này (nếu cần gì đặc biệt) -->
+  <style>
+    /* Thêm custom styles tại đây nếu cần.
+       Hầu hết components đã có trong shared.css rồi. */
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     BREADCRUMB — Navigation path
+     ════════════════════════════════════════════════════════════ -->
+<div class="breadcrumb">
+  <a href="../index.html">OpenResearch</a>
+  <span class="breadcrumb-sep">›</span>
+  <!-- Category: JTBD / Competitor / Market Research -->
+  <span>JTBD</span>
+  <span class="breadcrumb-sep">›</span>
+  <span>Report Title</span>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     HERO SECTION
+     Classes: .hero, .hero-badge, .hero-badge-dot, .hero-stats
+     ════════════════════════════════════════════════════════════ -->
+<div class="hero">
+  <div class="hero-badge">
+    <span class="hero-badge-dot"></span>
+    JTBD Report · 2024–2025
+  </div>
+
+  <h1>Report Title Goes Here</h1>
+
+  <p class="hero-sub">
+    Mô tả ngắn về nội dung báo cáo. 1–2 câu tóm tắt mục tiêu và phạm vi nghiên cứu.
+  </p>
+
+  <!-- Stats tóm tắt — thêm/bớt tùy báo cáo -->
+  <div class="hero-stats">
+    <div>
+      <span class="hero-stat-value">7</span>
+      <span class="hero-stat-label">JTBDs</span>
+    </div>
+    <div>
+      <span class="hero-stat-value">Q4 2024</span>
+      <span class="hero-stat-label">Dữ liệu</span>
+    </div>
+    <div>
+      <span class="hero-stat-value">50+</span>
+      <span class="hero-stat-label">Sources</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     SECTION 1 — Ví dụ: Market Overview
+     Pattern: .section > .section-header + .section-num + .section-title
+     ════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">01</div>
+    <div>
+      <div class="section-title">Market Overview</div>
+      <div class="section-desc">Tổng quan thị trường và bối cảnh nghiên cứu</div>
+    </div>
+  </div>
+
+  <!-- Stat boxes -->
+  <div class="stat-grid">
+    <div class="stat-box">
+      <span class="stat-box-value">$X.XB</span>
+      <span class="stat-box-label">Market Size</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-box-value">XX%</span>
+      <span class="stat-box-label">CAGR</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-box-value">XXM</span>
+      <span class="stat-box-label">Người dùng</span>
+    </div>
+  </div>
+
+  <!-- Callout box -->
+  <div class="callout mt-24">
+    <div class="callout-title">Key Insight</div>
+    <p>Nội dung insight quan trọng của section này.</p>
+  </div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- ════════════════════════════════════════════════════════════
+     SECTION 2 — Ví dụ: JTBD Analysis với Cards
+     ════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">02</div>
+    <div>
+      <div class="section-title">JTBD Analysis</div>
+      <div class="section-desc">Phân tích các Jobs To Be Done chính</div>
+    </div>
+  </div>
+
+  <div class="cards">
+
+    <div class="card">
+      <div class="card-title">JTBD #1: Job Title</div>
+      <div class="card-desc">
+        Mô tả chi tiết về job này. Người dùng muốn làm gì? Trong hoàn cảnh nào? Kết quả mong đợi là gì?
+      </div>
+      <div class="card-footer">
+        <span class="badge badge-accent">High Priority</span>
+        <span class="lang-badge lang-en">EN</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">JTBD #2: Job Title</div>
+      <div class="card-desc">
+        Mô tả chi tiết về job này.
+      </div>
+      <div class="card-footer">
+        <span class="badge badge-green">Medium</span>
+        <span class="lang-badge lang-jp">JP</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- ════════════════════════════════════════════════════════════
+     SECTION 3 — Ví dụ: Chart (cần bỏ comment Chart.js ở head)
+     ════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">03</div>
+    <div>
+      <div class="section-title">Data Visualization</div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <!-- Bar Chart -->
+    <div class="chart-wrap">
+      <div class="chart-title">Market Share by Language</div>
+      <div class="chart-canvas-wrap">
+        <canvas id="chart-market-share"></canvas>
+      </div>
+    </div>
+
+    <!-- Doughnut Chart -->
+    <div class="chart-wrap">
+      <div class="chart-title">User Distribution</div>
+      <div class="chart-canvas-wrap">
+        <canvas id="chart-users"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- ════════════════════════════════════════════════════════════
+     SECTION 4 — Ví dụ: Table
+     ════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">04</div>
+    <div>
+      <div class="section-title">Comparison Table</div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tiêu chí</th>
+          <th>eUp</th>
+          <th>Competitor A</th>
+          <th>Competitor B</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Tính năng X</td>
+          <td><span class="badge badge-green">Có</span></td>
+          <td><span class="badge badge-red">Không</span></td>
+          <td><span class="badge badge-yellow">Partial</span></td>
+        </tr>
+        <tr>
+          <td>Tính năng Y</td>
+          <td><span class="badge badge-green">Có</span></td>
+          <td><span class="badge badge-green">Có</span></td>
+          <td><span class="badge badge-red">Không</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- ════════════════════════════════════════════════════════════
+     SOURCES
+     ════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num" style="background: var(--surface2); color: var(--text2);">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    </div>
+    <div>
+      <div class="section-title">Sources & References</div>
+    </div>
+  </div>
+
+  <div class="sources">
+    <div class="source-item">
+      <span class="source-num">1</span>
+      <span class="source-text">
+        Tên nguồn, tác giả — <a href="#">link đến nguồn</a> (Năm)
+      </span>
+    </div>
+    <div class="source-item">
+      <span class="source-num">2</span>
+      <span class="source-text">
+        Nguồn thứ hai — <a href="#">link</a>
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     FOOTER
+     ════════════════════════════════════════════════════════════ -->
+<div class="footer">
+  <a href="../index.html">← Quay lại Research Portal</a>
+  &nbsp;·&nbsp;
+  OpenResearch · Report Title · 2024–2025
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     CHART SCRIPTS (bỏ comment khi cần, sau khi load charts.js)
+     ════════════════════════════════════════════════════════════ -->
+<script>
+/*
+// Chỉ uncomment khi đã load Chart.js và charts.js ở <head>
+
+eupCharts.bar('chart-market-share', {
+  labels: ['English', 'Japanese', 'Korean', 'Chinese', 'French'],
+  data:   [45, 20, 18, 10, 7],
+  color:  '#6c5ce7',
+  title:  'Market Share %',
+});
+
+eupCharts.doughnut('chart-users', {
+  labels: ['Mobile', 'Desktop', 'Tablet'],
+  data:   [68, 24, 8],
+  colors: ['#6c5ce7', '#0984e3', '#00b894'],
+});
+*/
+</script>
+
+</body>
+</html>

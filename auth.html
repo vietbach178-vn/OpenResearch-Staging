@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — OpenResearch</title>
+  <link rel="stylesheet" href="assets/shared.css">
+  <style>
+    body { display: flex; flex-direction: column; min-height: 100vh; }
+    .site-nav {
+      height: var(--nav-h); background: rgba(15,17,23,.92);
+      backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center;
+    }
+    .nav-inner {
+      max-width: var(--container); margin: 0 auto; padding: 0 24px;
+      width: 100%; display: flex; align-items: center;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 8px;
+      font-size: .95rem; font-weight: 800; color: var(--text); text-decoration: none;
+    }
+    .logo-mark {
+      width: 28px; height: 28px; border-radius: 7px; background: var(--gradient1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .62rem; font-weight: 900; color: #fff;
+    }
+
+    /* ── Auth card ── */
+    .auth-wrap {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      padding: 40px 24px; position: relative;
+    }
+    .auth-wrap::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(108,92,231,.1) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .auth-card {
+      width: 100%; max-width: 400px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 36px 32px;
+      position: relative;
+    }
+    .auth-logo-wrap {
+      display: flex; justify-content: center; margin-bottom: 24px;
+    }
+    .auth-logo-mark {
+      width: 44px; height: 44px; border-radius: 12px; background: var(--gradient1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .85rem; font-weight: 900; color: #fff;
+    }
+    .auth-title { font-size: 1.35rem; font-weight: 800; text-align: center; margin-bottom: 6px; }
+    .auth-sub   { font-size: .85rem; color: var(--text2); text-align: center; margin-bottom: 28px; }
+
+    /* ── Tabs ── */
+    .auth-tabs {
+      display: flex; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+    }
+    .auth-tab {
+      flex: 1; padding: 9px 0; font-size: .85rem; font-weight: 600;
+      color: var(--text2); border-bottom: 2px solid transparent;
+      cursor: pointer; text-align: center; transition: all .2s;
+      background: none; border-top: none; border-left: none; border-right: none;
+      font-family: var(--font);
+    }
+    .auth-tab.active { color: var(--accent2); border-bottom-color: var(--accent); }
+
+    /* ── Form ── */
+    .form-group { margin-bottom: 18px; }
+    .form-label { display: block; font-size: .8rem; font-weight: 600; color: var(--text2); margin-bottom: 7px; }
+    .form-input {
+      width: 100%; padding: 10px 14px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); color: var(--text); font-family: var(--font);
+      font-size: .9rem; outline: none; transition: border-color .2s;
+    }
+    .form-input:focus { border-color: var(--accent); }
+    .form-input::placeholder { color: var(--text3); }
+
+    .submit-btn {
+      width: 100%; padding: 11px; border-radius: var(--radius-sm);
+      background: var(--gradient1); color: #fff; font-weight: 700;
+      font-size: .9rem; font-family: var(--font); cursor: pointer; border: none;
+      transition: opacity .2s; margin-top: 4px;
+    }
+    .submit-btn:hover   { opacity: .85; }
+    .submit-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    /* ── Messages ── */
+    .msg {
+      padding: 10px 14px; border-radius: var(--radius-sm);
+      font-size: .82rem; margin-bottom: 16px; display: none;
+    }
+    .msg.visible { display: block; }
+    .msg-error   { background: rgba(214,48,49,.12); border: 1px solid rgba(214,48,49,.3); color: #ff7675; }
+    .msg-success { background: rgba(0,184,148,.12);  border: 1px solid rgba(0,184,148,.3);  color: var(--green); }
+
+    .divider-text {
+      text-align: center; font-size: .75rem; color: var(--text3);
+      position: relative; margin: 20px 0;
+    }
+    .divider-text::before, .divider-text::after {
+      content: ''; position: absolute; top: 50%;
+      width: 40%; height: 1px; background: var(--border);
+    }
+    .divider-text::before { left: 0; }
+    .divider-text::after  { right: 0; }
+
+    .skip-link {
+      display: block; text-align: center; margin-top: 16px;
+      font-size: .8rem; color: var(--text2);
+    }
+    .skip-link a { color: var(--accent2); }
+
+    /* ── Footer ── */
+    .site-footer {
+      border-top: 1px solid var(--border); padding: 20px 24px;
+      text-align: center; color: var(--text3); font-size: .75rem;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a class="logo" href="index.html">
+      <div class="logo-mark">OR</div>
+      OpenResearch
+    </a>
+  </div>
+</nav>
+
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo-wrap">
+      <div class="auth-logo-mark">OR</div>
+    </div>
+    <div class="auth-title">Welcome to OpenResearch</div>
+    <div class="auth-sub">Sign in to publish and manage your reports.</div>
+
+    <!-- Tabs -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-signin" onclick="switchTab('signin')">Sign In</button>
+      <button class="auth-tab"        id="tab-signup" onclick="switchTab('signup')">Create Account</button>
+    </div>
+
+    <!-- Error / success messages -->
+    <div class="msg msg-error"   id="msg-error"></div>
+    <div class="msg msg-success" id="msg-success"></div>
+
+    <!-- Sign in form -->
+    <form id="form-signin" onsubmit="handleSignIn(event)">
+      <div class="form-group">
+        <label class="form-label" for="si-email">Email</label>
+        <input class="form-input" id="si-email" type="email" placeholder="you@example.com" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="si-password">Password</label>
+        <input class="form-input" id="si-password" type="password" placeholder="Your password" required autocomplete="current-password">
+      </div>
+      <button class="submit-btn" type="submit" id="btn-signin">Sign In</button>
+    </form>
+
+    <!-- Sign up form (hidden by default) -->
+    <form id="form-signup" style="display:none;" onsubmit="handleSignUp(event)">
+      <div class="form-group">
+        <label class="form-label" for="su-name">Display name</label>
+        <input class="form-input" id="su-name" type="text" placeholder="Your name" required autocomplete="name">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="su-email">Email</label>
+        <input class="form-input" id="su-email" type="email" placeholder="you@example.com" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="su-password">Password</label>
+        <input class="form-input" id="su-password" type="password" placeholder="At least 6 characters" required minlength="6" autocomplete="new-password">
+      </div>
+      <button class="submit-btn" type="submit" id="btn-signup">Create Account</button>
+    </form>
+
+    <div class="divider-text">or</div>
+    <div class="skip-link">
+      Continue without an account —
+      <a href="create.html">publish anonymously</a>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  OpenResearch — open platform for structured research.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/supabase-client.js"></script>
+<script>
+
+// Get the Supabase client (raw, for auth operations)
+const _authClient = supabase.createClient(
+  // These values are read from supabase-client.js via the exposed constants
+  // We access them via a small workaround
+  document.querySelector('script[src*="supabase-client"]') ? _getConfig() : null,
+  null
+);
+
+// Since supabase-client.js doesn't export the raw client, re-create for auth
+// Replace with your values if needed (same as supabase-client.js):
+let _supa = null;
+try {
+  // We piggyback on the window.supabase library already loaded
+  const url  = document.cookie.match(/or_url=([^;]+)/)?.[1];
+  const key  = document.cookie.match(/or_key=([^;]+)/)?.[1];
+  // Fallback: read from the global SUPABASE_URL / SUPABASE_ANON_KEY
+  // (These are declared in supabase-client.js which runs before this)
+  _supa = window._supabaseAuth;
+} catch(_) {}
+
+// Re-initialize supabase client for auth (uses same URL/key as supabase-client.js)
+// We do this by reading the script content pattern
+(function() {
+  // The supabase-client.js script sets SUPABASE_URL and SUPABASE_ANON_KEY
+  // We'll create the auth client using the same library
+  window._initAuthClient = function(url, key) {
+    window._supabaseAuth = supabase.createClient(url, key);
+  };
+})();
+
+// ── Note: for this to work, supabase-client.js must call:
+//   window._initAuthClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+// Add this line at the bottom of supabase-client.js
+
+// ── UI ────────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.getElementById('tab-signin').classList.toggle('active', tab === 'signin');
+  document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+  document.getElementById('form-signin').style.display = tab === 'signin' ? '' : 'none';
+  document.getElementById('form-signup').style.display = tab === 'signup' ? '' : 'none';
+  clearMessages();
+}
+
+function showError(msg)   { showMsg('error', msg); }
+function showSuccess(msg) { showMsg('success', msg); }
+function clearMessages()  { ['error','success'].forEach(t => { const el = document.getElementById('msg-' + t); el.classList.remove('visible'); }); }
+function showMsg(type, text) {
+  clearMessages();
+  const el = document.getElementById('msg-' + type);
+  el.textContent = text;
+  el.classList.add('visible');
+}
+function setLoading(btn, loading) {
+  btn.disabled = loading;
+  btn.textContent = loading ? 'Please wait…' : btn.dataset.label;
+}
+
+// ── Sign In ───────────────────────────────────────────────────
+async function handleSignIn(e) {
+  e.preventDefault();
+  clearMessages();
+
+  const client = window._supabaseAuth;
+  if (!client) { showError('Auth not configured. Set up supabase-client.js first.'); return; }
+
+  const btn = document.getElementById('btn-signin');
+  btn.dataset.label = 'Sign In';
+  setLoading(btn, true);
+
+  const email    = document.getElementById('si-email').value.trim();
+  const password = document.getElementById('si-password').value;
+
+  const { data, error } = await client.auth.signInWithPassword({ email, password });
+
+  setLoading(btn, false);
+
+  if (error) { showError(error.message); return; }
+
+  // Store display name and redirect
+  if (data.user?.user_metadata?.display_name) {
+    sessionStorage.setItem('or_author', data.user.user_metadata.display_name);
+  }
+  sessionStorage.setItem('or_email', email);
+  window.location.href = 'create.html';
+}
+
+// ── Sign Up ───────────────────────────────────────────────────
+async function handleSignUp(e) {
+  e.preventDefault();
+  clearMessages();
+
+  const client = window._supabaseAuth;
+  if (!client) { showError('Auth not configured. Set up supabase-client.js first.'); return; }
+
+  const btn  = document.getElementById('btn-signup');
+  btn.dataset.label = 'Create Account';
+  setLoading(btn, true);
+
+  const name     = document.getElementById('su-name').value.trim();
+  const email    = document.getElementById('su-email').value.trim();
+  const password = document.getElementById('su-password').value;
+
+  const { data, error } = await client.auth.signUp({
+    email, password,
+    options: { data: { display_name: name } },
+  });
+
+  setLoading(btn, false);
+
+  if (error) { showError(error.message); return; }
+
+  // Some Supabase projects require email confirmation
+  if (data.user && !data.session) {
+    showSuccess('Check your email to confirm your account, then sign in.');
+    return;
+  }
+
+  sessionStorage.setItem('or_author', name);
+  sessionStorage.setItem('or_email',  email);
+  window.location.href = 'create.html';
+}
+
+</script>
+</body>
+</html>

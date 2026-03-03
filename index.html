@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenResearch — Public Research Portal</title>
+  <link rel="stylesheet" href="assets/shared.css">
+  <style>
+    /* ── Nav ── */
+    .site-nav {
+      position: sticky; top: 0; z-index: 100;
+      height: var(--nav-h);
+      background: rgba(15,17,23,.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center;
+    }
+    .nav-inner {
+      max-width: var(--container); margin: 0 auto; padding: 0 24px;
+      width: 100%; display: flex; align-items: center; gap: 16px;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 1rem; font-weight: 800; color: var(--text);
+    }
+    .logo-mark {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: var(--gradient1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .7rem; font-weight: 900; color: #fff; letter-spacing: -.5px;
+    }
+    .nav-links {
+      display: flex; align-items: center; gap: 4px; margin-left: auto;
+    }
+    .nav-link {
+      padding: 6px 14px; border-radius: var(--radius-sm);
+      font-size: .85rem; color: var(--text2); transition: all .2s;
+    }
+    .nav-link:hover { background: var(--surface); color: var(--text); }
+
+    /* ── Hero ── */
+    .hero-wrap {
+      padding: clamp(56px, 9vw, 104px) 24px clamp(48px, 7vw, 80px);
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .hero-wrap::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 55% at 50% 0%, rgba(108,92,231,.14) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 14px; border-radius: 999px;
+      background: rgba(108,92,231,.12); border: 1px solid rgba(108,92,231,.25);
+      font-size: .72rem; font-weight: 700; color: var(--accent2);
+      letter-spacing: .06em; text-transform: uppercase; margin-bottom: 20px;
+    }
+    .eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent2); animation: blink 2s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.4} }
+    .hero-wrap h1 {
+      font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 900; line-height: 1.15;
+      margin-bottom: 14px;
+      background: var(--gradient1);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-desc {
+      font-size: clamp(.9rem, 1.5vw, 1.05rem); color: var(--text2);
+      max-width: 520px; margin: 0 auto 32px;
+    }
+    .hero-cta {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 24px; border-radius: var(--radius-sm);
+      background: var(--gradient1); color: #fff; font-weight: 700;
+      font-size: .9rem; font-family: var(--font); cursor: pointer;
+      border: none; transition: opacity .2s, transform .2s; text-decoration: none;
+    }
+    .hero-cta:hover { opacity: .85; transform: translateY(-1px); color: #fff; }
+    .hero-meta {
+      display: flex; align-items: center; justify-content: center;
+      gap: 40px; flex-wrap: wrap; margin-top: 40px;
+    }
+    .meta-item { text-align: center; }
+    .meta-num {
+      font-size: 1.9rem; font-weight: 900; display: block;
+      background: var(--gradient1);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .meta-label { font-size: .7rem; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; }
+
+    /* ── Toolbar ── */
+    .toolbar {
+      max-width: var(--container); margin: 0 auto 28px;
+      padding: 0 24px;
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .toolbar-search {
+      flex: 1; min-width: 220px; max-width: 360px;
+      padding: 9px 14px 9px 36px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); color: var(--text); font-family: var(--font);
+      font-size: .875rem; outline: none; transition: border-color .2s;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239ca3bf' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: 11px center;
+    }
+    .toolbar-search::placeholder { color: var(--text3); }
+    .toolbar-search:focus { border-color: var(--accent); }
+    .filter-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 7px 14px; border-radius: 999px; font-size: .78rem; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text2); cursor: pointer; transition: all .2s; font-family: var(--font);
+    }
+    .filter-btn:hover { border-color: var(--accent); color: var(--text); }
+    .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .filter-count {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 17px; height: 17px; border-radius: 50%;
+      background: rgba(255,255,255,.22); font-size: .62rem; font-weight: 700;
+      margin-left: 4px; vertical-align: middle;
+    }
+    .sort-select {
+      padding: 8px 12px; border-radius: var(--radius-sm);
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text2); font-family: var(--font); font-size: .8rem;
+      cursor: pointer; outline: none; margin-left: auto;
+    }
+    .sort-select:focus { border-color: var(--accent); }
+
+    /* ── Cards grid ── */
+    .grid-wrap {
+      max-width: var(--container); margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+    .results-label {
+      font-size: .78rem; color: var(--text3); margin-bottom: 20px;
+    }
+    .reports-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .report-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px;
+      display: flex; flex-direction: column;
+      cursor: pointer; transition: all .25s; position: relative; overflow: hidden;
+    }
+    .report-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      opacity: 0; transition: opacity .25s;
+    }
+    .card-jtbd::before       { background: var(--gradient1); }
+    .card-competitor::before { background: linear-gradient(135deg, #0984e3, #74b9ff); }
+    .card-market::before     { background: linear-gradient(135deg, #00b894, #00cec9); }
+    .card-other::before      { background: linear-gradient(135deg, #fdcb6e, #e17055); }
+    .report-card:hover { border-color: var(--border2); box-shadow: var(--shadow-glow); transform: translateY(-3px); }
+    .report-card:hover::before { opacity: 1; }
+
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .card-icon {
+      width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+      background: var(--surface2);
+    }
+    .card-badges { display: flex; gap: 5px; flex-wrap: wrap; }
+    .cat-badge {
+      padding: 3px 8px; border-radius: 999px;
+      font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+    }
+    .cat-jtbd       { background: rgba(108,92,231,.18); color: var(--accent2); border: 1px solid rgba(108,92,231,.28); }
+    .cat-competitor { background: rgba(9,132,227,.18);  color: #74b9ff;        border: 1px solid rgba(9,132,227,.28); }
+    .cat-market     { background: rgba(0,184,148,.18);  color: #55efc4;        border: 1px solid rgba(0,184,148,.28); }
+    .cat-other      { background: rgba(253,203,110,.18); color: var(--yellow);  border: 1px solid rgba(253,203,110,.28); }
+
+    .card-title { font-size: .98rem; font-weight: 700; color: var(--text); margin-bottom: 8px; line-height: 1.35; }
+    .card-desc  { font-size: .82rem; color: var(--text2); line-height: 1.6; flex: 1; margin-bottom: 16px; }
+
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 14px; border-top: 1px solid var(--border);
+    }
+    .card-meta { font-size: .7rem; color: var(--text3); }
+    .card-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: .78rem; font-weight: 600; color: var(--accent2); transition: gap .2s;
+    }
+    .card-link:hover { gap: 9px; }
+
+    /* ── States ── */
+    .loading-state, .empty-state, .error-state {
+      text-align: center; padding: 80px 24px;
+      color: var(--text2); display: none;
+    }
+    .loading-state.visible, .empty-state.visible, .error-state.visible { display: block; }
+    .state-icon { font-size: 2.5rem; margin-bottom: 16px; }
+    .state-title { font-size: 1.1rem; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+    .spinner {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 3px solid var(--border); border-top-color: var(--accent);
+      animation: spin .8s linear infinite; margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Warning banner (no Supabase config) ── */
+    .config-warning {
+      background: rgba(253,203,110,.08); border: 1px solid rgba(253,203,110,.25);
+      border-radius: var(--radius); padding: 16px 20px;
+      display: flex; align-items: flex-start; gap: 12px;
+      margin: 0 24px 24px; max-width: calc(var(--container) - 0px);
+      margin-left: auto; margin-right: auto;
+    }
+    .config-warning-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
+    .config-warning-text { font-size: .85rem; color: var(--text2); }
+    .config-warning-text strong { color: var(--yellow); }
+    .config-warning code {
+      background: var(--surface2); padding: 2px 6px; border-radius: 4px;
+      font-family: var(--font-mono); font-size: .8rem; color: var(--accent2);
+    }
+
+    /* ── Footer ── */
+    .site-footer {
+      border-top: 1px solid var(--border); padding: 28px 24px;
+      text-align: center; color: var(--text3); font-size: .78rem;
+    }
+    .site-footer a { color: var(--text2); }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .hero-wrap h1 { font-size: 2rem; }
+      .hero-meta { gap: 20px; }
+      .reports-grid { grid-template-columns: 1fr; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .sort-select { margin-left: 0; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Navigation ── -->
+<nav class="site-nav">
+  <div class="nav-inner">
+    <div class="logo">
+      <div class="logo-mark">OR</div>
+      OpenResearch
+    </div>
+    <div class="nav-links">
+      <a class="nav-link" href="create.html">+ Create Report</a>
+      <a class="nav-link" href="auth.html">Sign in</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Hero ── -->
+<div class="hero-wrap">
+  <div class="eyebrow">
+    <span class="eyebrow-dot"></span>
+    Open Research Platform
+  </div>
+  <h1>Research, Shared Openly.</h1>
+  <p class="hero-desc">
+    Browse, publish and download structured research reports.
+    Built with a block system — anyone can contribute.
+  </p>
+  <a class="hero-cta" href="create.html">
+    + Publish a Report
+  </a>
+  <div class="hero-meta">
+    <div class="meta-item">
+      <span class="meta-num" id="stat-total">—</span>
+      <span class="meta-label">Reports</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-num">4</span>
+      <span class="meta-label">Categories</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-num">Free</span>
+      <span class="meta-label">Always</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── Config warning (shown if Supabase not configured) ── -->
+<div class="config-warning" id="config-warning" style="display:none;">
+  <span class="config-warning-icon">⚠️</span>
+  <div class="config-warning-text">
+    <strong>Supabase not configured.</strong>
+    Open <code>assets/supabase-client.js</code> and replace
+    <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> with your project values.
+    See <code>supabase-setup.sql</code> for database setup instructions.
+  </div>
+</div>
+
+<!-- ── Toolbar ── -->
+<div class="toolbar">
+  <input type="text" class="toolbar-search" id="search" placeholder="Search reports..." autocomplete="off">
+  <div class="filter-btns">
+    <button class="filter-btn active" data-filter="all">All <span class="filter-count" id="cnt-all">—</span></button>
+    <button class="filter-btn" data-filter="jtbd">JTBD <span class="filter-count" id="cnt-jtbd">—</span></button>
+    <button class="filter-btn" data-filter="competitor">Competitor <span class="filter-count" id="cnt-competitor">—</span></button>
+    <button class="filter-btn" data-filter="market">Market <span class="filter-count" id="cnt-market">—</span></button>
+    <button class="filter-btn" data-filter="other">Other <span class="filter-count" id="cnt-other">—</span></button>
+  </div>
+  <select class="sort-select" id="sort-select">
+    <option value="newest">Newest first</option>
+    <option value="oldest">Oldest first</option>
+    <option value="views">Most viewed</option>
+  </select>
+</div>
+
+<!-- ── Grid ── -->
+<div class="grid-wrap">
+  <div class="results-label" id="results-label"></div>
+
+  <!-- Loading -->
+  <div class="loading-state visible" id="loading-state">
+    <div class="spinner"></div>
+    <div class="state-title">Loading reports…</div>
+  </div>
+
+  <!-- Error -->
+  <div class="error-state" id="error-state">
+    <div class="state-icon">⚡</div>
+    <div class="state-title">Could not load reports</div>
+    <p id="error-msg">Check your Supabase configuration.</p>
+  </div>
+
+  <!-- Empty -->
+  <div class="empty-state" id="empty-state">
+    <div class="state-icon">📭</div>
+    <div class="state-title">No reports found</div>
+    <p>Try a different search or <a href="create.html">publish the first one</a>.</p>
+  </div>
+
+  <!-- Cards grid -->
+  <div class="reports-grid" id="reports-grid"></div>
+</div>
+
+<!-- ── Footer ── -->
+<footer class="site-footer">
+  <a href="https://openresearch.io">OpenResearch</a> — Open platform for structured research reports.
+  &nbsp;·&nbsp; <a href="create.html">Publish a report</a>
+</footer>
+
+<!-- ── Scripts ── -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/supabase-client.js"></script>
+<script>
+
+const CATEGORY_ICONS = {
+  jtbd:       '🎯',
+  competitor: '⚔️',
+  market:     '📊',
+  other:      '📄',
+};
+
+let allReports  = [];
+let activeFilter = 'all';
+let searchQuery  = '';
+
+// ── Init ──────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', init);
+
+async function init() {
+  // Check configuration
+  if (!OR_DB.isConfigured()) {
+    document.getElementById('config-warning').style.display = 'flex';
+    showState('empty');
+    return;
+  }
+
+  await loadReports();
+  bindFilters();
+  bindSearch();
+  bindSort();
+}
+
+// ── Load from Supabase ────────────────────────────────────────
+async function loadReports() {
+  showState('loading');
+  const { data, error } = await OR_DB.fetchReports();
+
+  if (error) {
+    showState('error');
+    document.getElementById('error-msg').textContent = error.message || 'Unknown error';
+    return;
+  }
+
+  allReports = data || [];
+  updateCounts();
+  renderGrid(allReports);
+  document.getElementById('stat-total').textContent = allReports.length;
+}
+
+// ── Render grid ───────────────────────────────────────────────
+function renderGrid(reports) {
+  const grid = document.getElementById('reports-grid');
+
+  if (!reports.length) {
+    showState('empty');
+    grid.innerHTML = '';
+    return;
+  }
+
+  showState('grid');
+  document.getElementById('results-label').textContent =
+    reports.length === allReports.length
+      ? `${reports.length} report${reports.length !== 1 ? 's' : ''}`
+      : `${reports.length} of ${allReports.length} reports`;
+
+  grid.innerHTML = reports.map(r => cardHTML(r)).join('');
+
+  // Card click → open report
+  grid.querySelectorAll('.report-card').forEach(card => {
+    card.addEventListener('click', e => {
+      if (!e.target.closest('a')) {
+        window.location.href = `view.html?id=${encodeURIComponent(card.dataset.slug)}`;
+      }
+    });
+  });
+}
+
+function cardHTML(r) {
+  const icon = CATEGORY_ICONS[r.category] || '📄';
+  const date = r.created_at
+    ? new Date(r.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    : '';
+  const tags = (r.tags || []).slice(0, 3).map(t =>
+    `<span style="font-size:.65rem;color:var(--text3);background:var(--surface2);padding:2px 7px;border-radius:999px;">${t}</span>`
+  ).join('');
+
+  return `
+<div class="report-card card-${r.category || 'other'}" data-slug="${r.slug}">
+  <div class="card-top">
+    <div class="card-icon">${icon}</div>
+    <div class="card-badges">
+      <span class="cat-badge cat-${r.category || 'other'}">${r.category || 'other'}</span>
+    </div>
+  </div>
+  <div class="card-title">${esc(r.title)}</div>
+  <div class="card-desc">${esc(r.description || '')}</div>
+  ${tags ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px;">${tags}</div>` : ''}
+  <div class="card-footer">
+    <span class="card-meta">${esc(r.author_name || 'Anonymous')} · ${date} · ${r.views || 0} views</span>
+    <a class="card-link" href="view.html?id=${encodeURIComponent(r.slug)}">
+      Read
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+</div>`;
+}
+
+// ── Filters ───────────────────────────────────────────────────
+function bindFilters() {
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.filter;
+      applyFilters();
+    });
+  });
+}
+
+function bindSearch() {
+  document.getElementById('search').addEventListener('input', e => {
+    searchQuery = e.target.value.trim().toLowerCase();
+    applyFilters();
+  });
+}
+
+function bindSort() {
+  document.getElementById('sort-select').addEventListener('change', e => {
+    applyFilters(e.target.value);
+  });
+}
+
+function applyFilters(sortBy) {
+  sortBy = sortBy || document.getElementById('sort-select').value;
+
+  let filtered = allReports.filter(r => {
+    const matchCat    = activeFilter === 'all' || r.category === activeFilter;
+    const searchText  = [r.title, r.description, r.author_name, ...(r.tags || [])].join(' ').toLowerCase();
+    const matchSearch = !searchQuery || searchText.includes(searchQuery);
+    return matchCat && matchSearch;
+  });
+
+  // Sort
+  if (sortBy === 'views')   filtered.sort((a, b) => (b.views || 0) - (a.views || 0));
+  if (sortBy === 'oldest')  filtered.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  if (sortBy === 'newest')  filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+  renderGrid(filtered);
+}
+
+function updateCounts() {
+  const counts = { all: allReports.length, jtbd: 0, competitor: 0, market: 0, other: 0 };
+  allReports.forEach(r => { if (counts[r.category] !== undefined) counts[r.category]++; else counts.other++; });
+  Object.entries(counts).forEach(([k, v]) => {
+    const el = document.getElementById('cnt-' + k);
+    if (el) el.textContent = v;
+  });
+}
+
+// ── UI helpers ────────────────────────────────────────────────
+function showState(state) {
+  ['loading', 'error', 'empty'].forEach(s => {
+    document.getElementById(s + '-state').classList.toggle('visible', s === state);
+  });
+  document.getElementById('reports-grid').style.display = state === 'grid' ? '' : 'none';
+  if (state === 'grid') document.getElementById('results-label').style.display = '';
+  else document.getElementById('results-label').style.display = 'none';
+}
+
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+</script>
+</body>
+</html>

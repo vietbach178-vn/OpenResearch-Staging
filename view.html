@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loading… — OpenResearch</title>
+  <link rel="stylesheet" href="assets/shared.css">
+  <style>
+    /* ── Nav ── */
+    .site-nav {
+      position: sticky; top: 0; z-index: 100;
+      height: var(--nav-h);
+      background: rgba(15,17,23,.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center;
+    }
+    .nav-inner {
+      max-width: var(--container); margin: 0 auto; padding: 0 24px;
+      width: 100%; display: flex; align-items: center; gap: 12px;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 8px;
+      font-size: .95rem; font-weight: 800; color: var(--text); text-decoration: none;
+    }
+    .logo-mark {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: var(--gradient1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .62rem; font-weight: 900; color: #fff; letter-spacing: -.5px;
+    }
+    .nav-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+    .action-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: var(--radius-sm);
+      font-size: .8rem; font-weight: 600; cursor: pointer;
+      transition: all .2s; font-family: var(--font); border: 1px solid var(--border);
+      background: var(--surface); color: var(--text2); text-decoration: none;
+    }
+    .action-btn:hover { background: var(--surface2); color: var(--text); }
+    .action-btn-primary {
+      background: var(--gradient1); color: #fff; border-color: transparent;
+    }
+    .action-btn-primary:hover { opacity: .85; color: #fff; }
+
+    /* ── Breadcrumb ── */
+    .breadcrumb {
+      display: flex; align-items: center; gap: 8px;
+      padding: 14px 24px; font-size: .78rem; color: var(--text2);
+      border-bottom: 1px solid var(--border); background: var(--surface);
+      max-width: 100%;
+    }
+    .breadcrumb a { color: var(--accent2); }
+    .breadcrumb a:hover { color: var(--text); }
+    .breadcrumb-sep { color: var(--border2); }
+
+    /* ── Report content ── */
+    #report-content { min-height: 60vh; }
+
+    /* ── Loading / error states ── */
+    .state-wrap {
+      text-align: center; padding: 100px 24px;
+      color: var(--text2); display: none;
+    }
+    .state-wrap.visible { display: block; }
+    .state-icon { font-size: 2.5rem; margin-bottom: 16px; }
+    .state-title { font-size: 1.1rem; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+    .spinner {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 3px solid var(--border); border-top-color: var(--accent);
+      animation: spin .8s linear infinite; margin: 0 auto 20px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Report meta bar (below breadcrumb, above content) ── */
+    .report-meta-bar {
+      max-width: var(--container); margin: 0 auto;
+      padding: 20px 24px 0;
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .meta-chip {
+      padding: 3px 10px; border-radius: 999px; font-size: .72rem; font-weight: 600;
+      background: var(--surface2); color: var(--text2); border: 1px solid var(--border);
+    }
+    .meta-sep { color: var(--border2); }
+
+    /* ── Footer ── */
+    .site-footer {
+      border-top: 1px solid var(--border); padding: 28px 24px;
+      text-align: center; color: var(--text3); font-size: .78rem;
+    }
+    .site-footer a { color: var(--text2); }
+
+    /* ── Print styles ── */
+    @media print {
+      .site-nav, .breadcrumb, .nav-actions, .report-meta-bar .action-btn,
+      .site-footer { display: none !important; }
+      body { background: #fff; color: #111; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Navigation ── -->
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a class="logo" href="index.html">
+      <div class="logo-mark">OR</div>
+      OpenResearch
+    </a>
+    <div class="nav-actions">
+      <button class="action-btn" id="btn-download-html" onclick="downloadHTML()" style="display:none;">
+        ↓ HTML
+      </button>
+      <button class="action-btn" id="btn-export-pdf" onclick="exportPDF()" style="display:none;">
+        ↓ PDF
+      </button>
+      <a class="action-btn action-btn-primary" href="create.html">+ Publish</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Breadcrumb ── -->
+<div class="breadcrumb" id="breadcrumb" style="display:none;">
+  <a href="index.html">OpenResearch</a>
+  <span class="breadcrumb-sep">›</span>
+  <span id="bc-category">—</span>
+  <span class="breadcrumb-sep">›</span>
+  <span id="bc-title">—</span>
+</div>
+
+<!-- ── Loading state ── -->
+<div class="state-wrap visible" id="loading-state">
+  <div class="spinner"></div>
+  <div class="state-title">Loading report…</div>
+</div>
+
+<!-- ── Error state ── -->
+<div class="state-wrap" id="error-state">
+  <div class="state-icon">⚡</div>
+  <div class="state-title">Report not found</div>
+  <p id="error-msg">This report may have been removed or the URL is incorrect.</p>
+  <br>
+  <a href="index.html" class="action-btn" style="display:inline-flex;margin-top:8px;">← Back to portal</a>
+</div>
+
+<!-- ── Report meta bar (injected after load) ── -->
+<div class="report-meta-bar" id="meta-bar" style="display:none;">
+  <span class="meta-chip" id="meta-category">—</span>
+  <span class="meta-sep">·</span>
+  <span style="font-size:.75rem;color:var(--text3);" id="meta-author">—</span>
+  <span class="meta-sep">·</span>
+  <span style="font-size:.75rem;color:var(--text3);" id="meta-date">—</span>
+  <span class="meta-sep">·</span>
+  <span style="font-size:.75rem;color:var(--text3);" id="meta-views">—</span>
+</div>
+
+<!-- ── Report content ── -->
+<div id="report-content"></div>
+
+<!-- ── Footer ── -->
+<footer class="site-footer">
+  <a href="index.html">← Back to OpenResearch</a>
+  &nbsp;·&nbsp;
+  <a href="create.html">Publish your own report</a>
+</footer>
+
+<!-- ── Scripts ── -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/supabase-client.js"></script>
+<script src="assets/charts.js"></script>
+<script src="assets/renderer.js"></script>
+<script>
+
+let currentReport = null;
+
+// ── Init ──────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+  const slug = new URLSearchParams(window.location.search).get('id');
+
+  if (!slug) {
+    showError('No report ID provided.');
+    return;
+  }
+
+  if (!OR_DB.isConfigured()) {
+    showError('Supabase is not configured. Set up assets/supabase-client.js first.');
+    return;
+  }
+
+  const { data, error } = await OR_DB.fetchReport(slug);
+
+  if (error || !data) {
+    showError(error?.message || 'Report not found.');
+    return;
+  }
+
+  currentReport = data;
+  renderReport(data);
+  OR_DB.incrementViews(data.id);
+});
+
+// ── Render ────────────────────────────────────────────────────
+function renderReport(report) {
+  // Update page title
+  document.title = `${report.title} — OpenResearch`;
+
+  // Breadcrumb
+  document.getElementById('bc-category').textContent = report.category || 'Report';
+  document.getElementById('bc-title').textContent     = report.title;
+  document.getElementById('breadcrumb').style.display = '';
+
+  // Meta bar
+  document.getElementById('meta-category').textContent = report.category || 'other';
+  document.getElementById('meta-author').textContent   = report.author_name || 'Anonymous';
+  document.getElementById('meta-date').textContent     = report.created_at
+    ? new Date(report.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+    : '';
+  document.getElementById('meta-views').textContent = `${(report.views || 0) + 1} views`;
+  document.getElementById('meta-bar').style.display = '';
+
+  // Render blocks
+  const container = document.getElementById('report-content');
+  OR.renderReport(report, container);
+
+  // Show action buttons
+  document.getElementById('btn-download-html').style.display = '';
+  document.getElementById('btn-export-pdf').style.display    = '';
+
+  // Hide loading
+  document.getElementById('loading-state').classList.remove('visible');
+}
+
+// ── Export ────────────────────────────────────────────────────
+async function downloadHTML() {
+  if (!currentReport) return;
+  await OR.exportToHTML(currentReport);
+  OR_DB.incrementDownloads(currentReport.id);
+}
+
+function exportPDF() {
+  OR.exportToPDF();
+}
+
+// ── Error ─────────────────────────────────────────────────────
+function showError(msg) {
+  document.getElementById('loading-state').classList.remove('visible');
+  document.getElementById('error-state').classList.add('visible');
+  document.getElementById('error-msg').textContent = msg;
+}
+
+</script>
+</body>
+</html>
